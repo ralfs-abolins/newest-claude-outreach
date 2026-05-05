@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OUTREACH // PEPTIDE LEADS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --font-display: "Instrument Serif", Georgia, serif;
+    --font-sans: "Geist", system-ui, sans-serif;
+    --bg: #0c0a09;
+    --bg-elev: #14110f;
+    --bg-row: #100d0c;
+    --bg-row-alt: #0d0b0a;
+    --border: #2a211c;
+    --border-strong: #3d2f27;
+    --ink: #f5e9d8;
+    --ink-dim: #a89683;
+    --ink-mute: #6b5d51;
+    --accent: #ff7a18;
+    --accent-soft: #ff9c4a;
+    --good: #7fb97f;
+    --warn: #d4a23a;
+    --bad: #c46a5a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(255, 122, 24, 0.08), transparent),
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 1px, transparent 1px, transparent 3px);
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+  ::selection { background: var(--accent); color: var(--bg); }
+  input, textarea, button, select { font-family: inherit; }
+  input[type="text"], input[type="search"], input[type="password"], textarea {
+    background: transparent; color: var(--ink); border: none; outline: none;
+    font-family: var(--font-mono);
+  }
+  input::placeholder, textarea::placeholder { color: var(--ink-mute); }
+  button { cursor: pointer; }
+
+  .tick {
+    width: 22px; height: 22px;
+    border: 1px solid var(--border-strong);
+    background: transparent; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    position: relative;
+    transition: all 0.12s ease;
+    flex-shrink: 0;
+  }
+  .tick:hover { border-color: var(--accent); background: rgba(255, 122, 24, 0.06); }
+  .tick.checked { background: var(--accent); border-color: var(--accent); }
+  .tick.checked::after {
+    content: ""; width: 5px; height: 10px;
+    border-right: 2px solid var(--bg); border-bottom: 2px solid var(--bg);
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+
+  .star {
+    cursor: pointer; color: var(--ink-mute);
+    transition: color 0.1s ease, transform 0.1s ease;
+    font-size: 16px; line-height: 1; user-select: none; padding: 0 1px;
+  }
+  .star:hover { transform: scale(1.15); }
+  .star.filled { color: var(--accent); }
+
+  .action-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px;
+    border: 1px solid var(--border); background: var(--bg-elev);
+    color: var(--ink-dim); text-decoration: none;
+    transition: all 0.12s ease;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  }
+  .action-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(255, 122, 24, 0.08); }
+
+  .btn-primary {
+    background: var(--accent); color: var(--bg);
+    border: 1px solid var(--accent); padding: 8px 14px;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    transition: all 0.12s ease;
+  }
+  .btn-primary:hover { background: var(--accent-soft); border-color: var(--accent-soft); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-ghost {
+    background: transparent; color: var(--ink);
+    border: 1px solid var(--border-strong); padding: 8px 14px;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    transition: all 0.12s ease;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--good); display: inline-block;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  .live-dot.syncing { background: var(--warn); }
+  .live-dot.error { background: var(--bad); animation: none; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px); z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .modal-panel {
+    background: var(--bg-elev); border: 1px solid var(--border-strong);
+    width: 100%; max-width: 600px; max-height: 80vh;
+    display: flex; flex-direction: column;
+  }
+
+  @keyframes slide-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .stagger > * { opacity: 0; animation: slide-up 0.4s ease forwards; }
+  .stagger > *:nth-child(1) { animation-delay: 0.05s; }
+  .stagger > *:nth-child(2) { animation-delay: 0.1s; }
+  .stagger > *:nth-child(3) { animation-delay: 0.15s; }
+  .stagger > *:nth-child(4) { animation-delay: 0.2s; }
+
+  .lead-row {
+    background: var(--bg-row);
+    transition: background 0.1s ease;
+    display: grid; align-items: start;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    grid-template-columns: 32px minmax(180px, 1.6fr) 60px 60px 60px minmax(220px, 2fr) 110px 150px 32px;
+    gap: 12px;
+  }
+  .lead-row.alt { background: var(--bg-row-alt); }
+  .lead-row:hover { background: rgba(255, 122, 24, 0.06); }
+  .lead-row.complete { opacity: 0.55; }
+
+  .domain-link {
+    color: var(--ink); text-decoration: none;
+    transition: color 0.1s ease;
+    font-family: var(--font-mono); font-size: 13px;
+    word-break: break-all;
+  }
+  .domain-link:hover { color: var(--accent); }
+
+  .notes-input {
+    width: 100%; resize: none;
+    font-family: var(--font-mono); font-size: 12px; line-height: 1.4;
+    padding: 6px 8px; background: transparent;
+    border: 1px solid transparent; color: var(--ink);
+    transition: border-color 0.1s ease, background 0.1s ease;
+    min-height: 32px;
+  }
+  .notes-input:hover { border-color: var(--border); }
+  .notes-input:focus { border-color: var(--accent); background: var(--bg); }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(12, 10, 9, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top {
+    padding: 24px 24px 12px 24px;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+    flex-wrap: wrap;
+  }
+  .header-bar {
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+  }
+  .live-strip {
+    font-family: var(--font-mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.22em;
+    color: var(--ink-mute);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .title {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 44px; line-height: 1; margin-top: 4px;
+    color: var(--ink); letter-spacing: -0.02em;
+  }
+  .stats { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .stat {
+    display: flex; flex-direction: column; align-items: flex-end;
+    min-width: 64px;
+  }
+  .stat-label {
+    font-family: var(--font-mono); font-size: 9px;
+    text-transform: uppercase; letter-spacing: 0.18em;
+    color: var(--ink-mute);
+  }
+  .stat-value {
+    font-family: var(--font-mono); font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1; margin-top: 4px;
+    font-size: 22px; color: var(--ink);
+  }
+  .stat.accent .stat-value { color: var(--accent); }
+  .stat-sub {
+    margin-left: 6px; font-size: 10px; font-weight: 400;
+    color: var(--ink-mute);
+  }
+
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    flex: 1; min-width: 220px; max-width: 380px;
+    border: 1px solid var(--border-strong);
+    padding: 6px 10px;
+  }
+  .search-box input { flex: 1; font-size: 13px; }
+
+  select {
+    background: var(--bg-elev); color: var(--ink);
+    border: 1px solid var(--border-strong);
+    padding: 6px 28px 6px 10px;
+    font-family: var(--font-mono); font-size: 12px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23a89683' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+
+  .table-head {
+    display: grid; align-items: center;
+    padding: 8px 12px;
+    font-family: var(--font-mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.14em;
+    color: var(--ink-mute);
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 138px;
+    z-index: 10;
+    grid-template-columns: 32px minmax(180px, 1.6fr) 60px 60px 60px minmax(220px, 2fr) 110px 150px 32px;
+    gap: 12px;
+  }
+
+  .row-num {
+    font-family: var(--font-mono); font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-mute);
+    padding-top: 6px;
+  }
+
+  /* Settings panel */
+  .settings-modal {
+    background: var(--bg-elev); border: 1px solid var(--border-strong);
+    width: 100%; max-width: 540px;
+    padding: 28px;
+  }
+  .settings-modal h2 {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 32px; margin: 0 0 4px 0; color: var(--ink);
+  }
+  .settings-modal .label {
+    font-family: var(--font-mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.18em;
+    color: var(--ink-mute);
+    margin-bottom: 6px;
+  }
+  .settings-input {
+    width: 100%; padding: 10px 12px;
+    background: var(--bg); border: 1px solid var(--border-strong);
+    color: var(--ink); font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .settings-input:focus { border-color: var(--accent); outline: none; }
+
+  .empty {
+    padding: 96px 24px; text-align: center;
+  }
+  .empty-title {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 30px; color: var(--ink-dim); margin-bottom: 12px;
+  }
+  .empty-text {
+    font-family: var(--font-mono); font-size: 13px;
+    color: var(--ink-mute); margin-bottom: 24px;
+  }
+
+  main { padding: 16px 24px 96px 24px; }
+  .table-wrap { border: 1px solid var(--border); }
+  
+  details summary {
+    cursor: pointer;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--ink-mute);
+    user-select: none;
+  }
+  details summary:hover { color: var(--accent); }
+  
+  /* Tooltip */
+  [data-tip] { position: relative; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top stagger">
+    <div>
+      <div class="live-strip">
+        <span class="live-dot" id="dot"></span>
+        <span id="sync-text">connecting…</span>
+        <span style="color:var(--border-strong)">·</span>
+        <span id="version-text">v0</span>
+        <span style="color:var(--border-strong)">·</span>
+        <button id="settings-btn" style="background:none;border:none;color:var(--ink-mute);font-family:var(--font-mono);font-size:10px;letter-spacing:0.22em;text-transform:uppercase;padding:0;text-decoration:underline;text-underline-offset:3px;">settings</button>
+      </div>
+      <h1 class="title">Peptide outreach</h1>
+    </div>
+
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="header-bar">
+    <div class="search-box">
+      <span style="color:var(--ink-mute);font-family:var(--font-mono);font-size:12px;">⌕</span>
+      <input id="search" type="search" placeholder="search domain or notes…" />
+      <button id="clear-search" style="background:none;border:none;color:var(--ink-mute);font-size:11px;display:none;">clear</button>
+    </div>
+
+    <select id="filter">
+      <option value="all">all leads</option>
+      <option value="todo">open / todo</option>
+      <option value="done">fully contacted</option>
+      <option value="linkedin-pending">linkedin pending</option>
+      <option value="phone-pending">phone pending</option>
+      <option value="whatsapp-pending">whatsapp pending</option>
+    </select>
+
+    <select id="sort">
+      <option value="rating-desc">best rated first</option>
+      <option value="rating-asc">worst rated first</option>
+      <option value="progress-asc">least progress first</option>
+      <option value="progress-desc">most progress first</option>
+      <option value="added-desc">newest first</option>
+      <option value="added-asc">oldest first</option>
+      <option value="alpha">a → z</option>
+    </select>
+
+    <div style="flex:1"></div>
+
+    <button id="add-btn" class="btn-primary">+ add leads</button>
+  </div>
+</header>
+
+<main>
+  <div id="content"></div>
+</main>
+
+<div id="modal-root"></div>
+
+<script>
+(() => {
+  // ============================================================
+  //  CONFIG & STATE
+  // ============================================================
+  const STORAGE_KEY = "peptide:leads:v1";
+  const POLL_INTERVAL = 8000;
+  const DEBOUNCE_MS = 500;
+  const CREDS_KEY = "peptide_upstash_creds_v1";
+
+  // Embedded fallback credentials. Used if the user hasn't overridden them
+  // via the in-app Settings panel (which writes to localStorage).
+  const EMBEDDED_CREDS = {
+    url: "https://growing-grouper-66281.upstash.io",
+    token: "gQAAAAAAAQLpAAIgcDFkZTM5ZWUxYjA1MzY0OTMxOWQ2NjMxYTE0YzdlMjE5YQ",
+  };
+
+  let creds = null; // { url, token }
+  let snapshot = { leads: [], version: 0, updatedAt: 0 };
+  let viewState = { search: "", filter: "all", sort: "rating-desc" };
+  let syncStatus = "idle"; // idle | syncing | error
+  let pendingSaves = 0;
+  let lastSaveAt = 0;
+  let saveQueue = Promise.resolve();
+  let notesTimers = new Map();
+  let pollTimer = null;
+
+  // ============================================================
+  //  CREDENTIALS
+  // ============================================================
+  function loadCreds() {
+    try {
+      const raw = localStorage.getItem(CREDS_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed.url || !parsed.token) return null;
+      return parsed;
+    } catch { return null; }
+  }
+  function saveCreds(c) {
+    localStorage.setItem(CREDS_KEY, JSON.stringify(c));
+    creds = c;
+  }
+  function clearCreds() {
+    localStorage.removeItem(CREDS_KEY);
+    creds = null;
+  }
+
+  // ============================================================
+  //  UPSTASH REST CLIENT
+  //  Uses POST <UPSTASH_URL> with body ["CMD", ...args]
+  //  Returns the `result` field from the JSON response.
+  // ============================================================
+  async function redis(...args) {
+    if (!creds) throw new Error("Upstash credentials not configured");
+    const url = creds.url.replace(/\/+$/, "");
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${creds.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(args),
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => "");
+      throw new Error(`Upstash ${res.status}: ${txt.slice(0, 200)}`);
+    }
+    const data = await res.json();
+    if (data.error) throw new Error(`Upstash error: ${data.error}`);
+    return data.result;
+  }
+
+  async function loadFromServer() {
+    const raw = await redis("GET", STORAGE_KEY);
+    if (!raw) return { leads: [], version: 0, updatedAt: 0 };
+    try {
+      const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+      if (!Array.isArray(parsed.leads)) return { leads: [], version: 0, updatedAt: 0 };
+      return parsed;
+    } catch {
+      return { leads: [], version: 0, updatedAt: 0 };
+    }
+  }
+
+  async function saveToServer(s) {
+    await redis("SET", STORAGE_KEY, JSON.stringify(s));
+  }
+
+  // Serialize all save operations so a fast click storm doesn't race
+  function enqueueSave() {
+    pendingSaves++;
+    setSyncStatus("syncing");
+    saveQueue = saveQueue
+      .then(async () => {
+        // Snapshot at the moment of save
+        const toSave = { leads: snapshot.leads, version: snapshot.version, updatedAt: Date.now() };
+        await saveToServer(toSave);
+        lastSaveAt = Date.now();
+      })
+      .catch((e) => {
+        console.error("save failed", e);
+        setSyncStatus("error");
+      })
+      .finally(() => {
+        pendingSaves--;
+        if (pendingSaves === 0 && syncStatus !== "error") setSyncStatus("idle");
+      });
+    return saveQueue;
+  }
+
+  // ============================================================
+  //  NORMALIZATION
+  // ============================================================
+  function normalizeDomain(input) {
+    let s = String(input || "").trim().toLowerCase();
+    if (!s) return "";
+    s = s.replace(/^https?:\/\//, "");
+    s = s.replace(/^www\./, "");
+    s = s.split("/")[0].split("?")[0].split("#")[0];
+    s = s.replace(/\.+$/, "");
+    return s;
+  }
+
+  // ============================================================
+  //  ACTIONS
+  // ============================================================
+  function patchLead(id, patch) {
+    const lead = snapshot.leads.find((l) => l.id === id);
+    if (!lead) return;
+    Object.assign(lead, patch);
+    snapshot.version += 1;
+    enqueueSave();
+    render();
+  }
+
+  function updateNotes(id, notes) {
+    const lead = snapshot.leads.find((l) => l.id === id);
+    if (!lead) return;
+    lead.notes = notes;
+    // Don't rerender on every keystroke — just debounce save
+    const existing = notesTimers.get(id);
+    if (existing) clearTimeout(existing);
+    const t = setTimeout(() => {
+      snapshot.version += 1;
+      enqueueSave();
+      notesTimers.delete(id);
+    }, DEBOUNCE_MS);
+    notesTimers.set(id, t);
+  }
+
+  function addLeads(domains) {
+    const existing = new Set(snapshot.leads.map((l) => l.id));
+    let added = 0;
+    for (const raw of domains) {
+      const d = normalizeDomain(raw);
+      if (!d || existing.has(d)) continue;
+      existing.add(d);
+      snapshot.leads.push({
+        id: d, domain: d,
+        linkedinDone: false, phoneDone: false, whatsappDone: false,
+        notes: "", rating: 0, addedAt: Date.now(),
+      });
+      added += 1;
+    }
+    if (added > 0) {
+      snapshot.version += 1;
+      enqueueSave();
+      render();
+    }
+    return { added, total: domains.length };
+  }
+
+  function deleteLead(id) {
+    if (!confirm(`Remove "${id}" from the list? This cannot be undone.`)) return;
+    snapshot.leads = snapshot.leads.filter((l) => l.id !== id);
+    snapshot.version += 1;
+    enqueueSave();
+    render();
+  }
+
+  // ============================================================
+  //  HELPERS
+  // ============================================================
+  const progressOf = (l) => (l.linkedinDone ? 1 : 0) + (l.phoneDone ? 1 : 0) + (l.whatsappDone ? 1 : 0);
+  const isDone = (l) => l.linkedinDone && l.phoneDone && l.whatsappDone;
+
+  const buildOpenWebsite = (d) => `https://${d}`;
+  const buildLinkedInPeople = (d) =>
+    `https://www.google.com/search?q=${encodeURIComponent(`site:linkedin.com/in "${d}"`)}`;
+  const buildLinkedInCompany = (d) =>
+    `https://www.google.com/search?q=${encodeURIComponent(`site:linkedin.com/company "${d}"`)}`;
+  const buildDecisionMakers = (d) =>
+    `https://www.google.com/search?q=${encodeURIComponent(`"${d}" (CEO OR founder OR CTO OR director OR "head of") (email OR contact OR phone)`)}`;
+
+  function escapeHTML(s) {
+    return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // ============================================================
+  //  RENDER
+  // ============================================================
+  function setSyncStatus(s) {
+    syncStatus = s;
+    const dot = document.getElementById("dot");
+    const text = document.getElementById("sync-text");
+    if (!dot || !text) return;
+    dot.className = "live-dot" + (s === "syncing" ? " syncing" : s === "error" ? " error" : "");
+    text.textContent = s === "syncing" ? "syncing…" : s === "error" ? "offline — retrying" : "live · synced";
+    document.getElementById("version-text").textContent = "v" + snapshot.version;
+  }
+
+  function getView() {
+    const q = viewState.search.trim().toLowerCase();
+    let arr = snapshot.leads;
+    if (q) arr = arr.filter((l) => l.domain.includes(q) || l.notes.toLowerCase().includes(q));
+    switch (viewState.filter) {
+      case "todo": arr = arr.filter((l) => !isDone(l)); break;
+      case "done": arr = arr.filter((l) => isDone(l)); break;
+      case "linkedin-pending": arr = arr.filter((l) => !l.linkedinDone); break;
+      case "phone-pending": arr = arr.filter((l) => !l.phoneDone); break;
+      case "whatsapp-pending": arr = arr.filter((l) => !l.whatsappDone); break;
+    }
+    arr = [...arr];
+    arr.sort((a, b) => {
+      switch (viewState.sort) {
+        case "rating-desc": return (b.rating - a.rating) || a.domain.localeCompare(b.domain);
+        case "rating-asc": return (a.rating - b.rating) || a.domain.localeCompare(b.domain);
+        case "added-desc": return b.addedAt - a.addedAt;
+        case "added-asc": return a.addedAt - b.addedAt;
+        case "alpha": return a.domain.localeCompare(b.domain);
+        case "progress-desc": return (progressOf(b) - progressOf(a)) || (b.rating - a.rating);
+        case "progress-asc": return (progressOf(a) - progressOf(b)) || (b.rating - a.rating);
+      }
+      return 0;
+    });
+    return arr;
+  }
+
+  function renderStats() {
+    const total = snapshot.leads.length;
+    const done = snapshot.leads.filter(isDone).length;
+    const linkedin = snapshot.leads.filter((l) => l.linkedinDone).length;
+    const phone = snapshot.leads.filter((l) => l.phoneDone).length;
+    const whatsapp = snapshot.leads.filter((l) => l.whatsappDone).length;
+    const pct = (n) => total ? Math.round((n / total) * 100) + "%" : "";
+    document.getElementById("stats").innerHTML = `
+      <div class="stat"><div class="stat-label">leads</div><div class="stat-value">${total}</div></div>
+      <div class="stat accent"><div class="stat-label">closed</div><div class="stat-value">${done}</div></div>
+      <div class="stat"><div class="stat-label">linkedin</div><div class="stat-value">${linkedin}<span class="stat-sub">${pct(linkedin)}</span></div></div>
+      <div class="stat"><div class="stat-label">phone</div><div class="stat-value">${phone}<span class="stat-sub">${pct(phone)}</span></div></div>
+      <div class="stat"><div class="stat-label">whatsapp</div><div class="stat-value">${whatsapp}<span class="stat-sub">${pct(whatsapp)}</span></div></div>
+    `;
+  }
+
+  function rowHTML(lead, i) {
+    const stars = [1,2,3,4,5].map((n) => {
+      const filled = n <= lead.rating;
+      return `<span class="star ${filled ? "filled" : ""}" data-rate="${n}" data-id="${escapeHTML(lead.id)}" title="Rate ${n}/5">★</span>`;
+    }).join("");
+    const done = isDone(lead);
+    return `
+      <div class="lead-row ${i % 2 === 0 ? "" : "alt"} ${done ? "complete" : ""}" data-id="${escapeHTML(lead.id)}">
+        <div class="row-num">${String(i + 1).padStart(3, "0")}</div>
+        <div style="padding-top:4px;">
+          <a class="domain-link" href="${escapeHTML(buildOpenWebsite(lead.domain))}" target="_blank" rel="noopener noreferrer" title="Open website">${escapeHTML(lead.domain)}</a>
+        </div>
+        <div style="display:flex;justify-content:center;padding-top:4px;">
+          <button class="tick ${lead.linkedinDone ? "checked" : ""}" data-toggle="linkedinDone" data-id="${escapeHTML(lead.id)}" title="LinkedIn message sent"></button>
+        </div>
+        <div style="display:flex;justify-content:center;padding-top:4px;">
+          <button class="tick ${lead.phoneDone ? "checked" : ""}" data-toggle="phoneDone" data-id="${escapeHTML(lead.id)}" title="Phone call made"></button>
+        </div>
+        <div style="display:flex;justify-content:center;padding-top:4px;">
+          <button class="tick ${lead.whatsappDone ? "checked" : ""}" data-toggle="whatsappDone" data-id="${escapeHTML(lead.id)}" title="WhatsApp message sent"></button>
+        </div>
+        <textarea class="notes-input" data-notes="${escapeHTML(lead.id)}" placeholder="phone, contact, observations…" rows="1">${escapeHTML(lead.notes)}</textarea>
+        <div style="padding-top:6px;display:flex;align-items:center;gap:1px;" data-id="${escapeHTML(lead.id)}" data-stars>${stars}</div>
+        <div style="display:flex;align-items:center;gap:4px;padding-top:2px;">
+          <a class="action-btn" href="${escapeHTML(buildOpenWebsite(lead.domain))}" target="_blank" rel="noopener noreferrer" title="Open website">↗</a>
+          <a class="action-btn" href="${escapeHTML(buildLinkedInPeople(lead.domain))}" target="_blank" rel="noopener noreferrer" title="LinkedIn people search (Google)">IN</a>
+          <a class="action-btn" href="${escapeHTML(buildLinkedInCompany(lead.domain))}" target="_blank" rel="noopener noreferrer" title="LinkedIn company page search">CO</a>
+          <a class="action-btn" href="${escapeHTML(buildDecisionMakers(lead.domain))}" target="_blank" rel="noopener noreferrer" title="Find decision-makers, emails, phone">DM</a>
+        </div>
+        <div style="display:flex;justify-content:flex-end;padding-top:2px;">
+          <button class="action-btn" data-delete="${escapeHTML(lead.id)}" title="Remove lead" style="color:var(--ink-mute)">✕</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function render() {
+    renderStats();
+    document.getElementById("version-text").textContent = "v" + snapshot.version;
+
+    const view = getView();
+    const content = document.getElementById("content");
+
+    if (snapshot.leads.length === 0) {
+      content.innerHTML = `
+        <div class="empty">
+          <div class="empty-title">No leads yet.</div>
+          <p class="empty-text">Paste a list of domains to begin. Progress is shared across everyone with the same Upstash credentials.</p>
+          <button class="btn-primary" id="empty-add">+ add your first leads</button>
+        </div>
+      `;
+      document.getElementById("empty-add").addEventListener("click", openAddModal);
+      return;
+    }
+
+    if (view.length === 0) {
+      content.innerHTML = `<div class="empty"><p class="empty-text">no leads match your filters.</p></div>`;
+      return;
+    }
+
+    const headerCols = `
+      <div class="table-head">
+        <div>#</div>
+        <div>domain</div>
+        <div style="text-align:center" title="LinkedIn">li</div>
+        <div style="text-align:center" title="Phone">📞</div>
+        <div style="text-align:center" title="WhatsApp">wa</div>
+        <div>notes / phone / context</div>
+        <div>rating</div>
+        <div>research</div>
+        <div></div>
+      </div>
+    `;
+    const rows = view.map((l, i) => rowHTML(l, i)).join("");
+    content.innerHTML = `<div class="table-wrap">${headerCols}${rows}</div>`;
+
+    // Auto-grow notes
+    document.querySelectorAll(".notes-input").forEach((t) => {
+      t.style.height = "auto";
+      t.style.height = Math.min(t.scrollHeight, 200) + "px";
+    });
+  }
+
+  // ============================================================
+  //  EVENT DELEGATION
+  // ============================================================
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    const toggle = t.closest("[data-toggle]");
+    if (toggle) {
+      const field = toggle.getAttribute("data-toggle");
+      const id = toggle.getAttribute("data-id");
+      const lead = snapshot.leads.find((l) => l.id === id);
+      if (lead) patchLead(id, { [field]: !lead[field] });
+      return;
+    }
+    const star = t.closest(".star[data-rate]");
+    if (star) {
+      const id = star.getAttribute("data-id");
+      const n = parseInt(star.getAttribute("data-rate"), 10);
+      const lead = snapshot.leads.find((l) => l.id === id);
+      if (lead) patchLead(id, { rating: lead.rating === n ? 0 : n });
+      return;
+    }
+    const del = t.closest("[data-delete]");
+    if (del) {
+      deleteLead(del.getAttribute("data-delete"));
+      return;
+    }
+  });
+
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.matches(".notes-input")) {
+      const id = t.getAttribute("data-notes");
+      updateNotes(id, t.value);
+      // Auto-grow
+      t.style.height = "auto";
+      t.style.height = Math.min(t.scrollHeight, 200) + "px";
+    }
+  });
+
+  document.getElementById("search").addEventListener("input", (e) => {
+    viewState.search = e.target.value;
+    document.getElementById("clear-search").style.display = e.target.value ? "inline-block" : "none";
+    render();
+  });
+  document.getElementById("clear-search").addEventListener("click", () => {
+    document.getElementById("search").value = "";
+    viewState.search = "";
+    document.getElementById("clear-search").style.display = "none";
+    render();
+  });
+  document.getElementById("filter").addEventListener("change", (e) => {
+    viewState.filter = e.target.value; render();
+  });
+  document.getElementById("sort").addEventListener("change", (e) => {
+    viewState.sort = e.target.value; render();
+  });
+  document.getElementById("add-btn").addEventListener("click", openAddModal);
+  document.getElementById("settings-btn").addEventListener("click", () => openSettingsModal(false));
+
+  // ============================================================
+  //  ADD LEADS MODAL
+  // ============================================================
+  function openAddModal() {
+    const root = document.getElementById("modal-root");
+    root.innerHTML = `
+      <div class="modal-overlay" data-overlay>
+        <div class="modal-panel" onclick="event.stopPropagation()">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.18em;color:var(--ink-mute)">ingest</div>
+              <div style="font-family:var(--font-display);font-style:italic;font-size:24px;color:var(--ink)">Add new leads</div>
+            </div>
+            <button class="action-btn" style="width:32px;height:32px" data-close>✕</button>
+          </div>
+          <div style="padding:20px;flex:1;overflow:auto">
+            <p style="font-size:14px;margin:0 0 12px 0;color:var(--ink-dim)">Paste domains — one per line, or separated by commas / spaces. Protocols and <code style="color:var(--accent)">www.</code> are stripped. Duplicates are skipped.</p>
+            <textarea id="add-textarea" rows="10" placeholder="acme.com&#10;peptide-co.io&#10;https://example.org" style="width:100%;padding:12px;background:var(--bg);border:1px solid var(--border-strong);color:var(--ink);font-family:var(--font-mono);font-size:13px;line-height:1.5" spellcheck="false" autofocus></textarea>
+            <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:12px;color:var(--ink-mute)">
+              <span id="add-count">0 domains detected</span>
+              <span id="add-result" style="color:var(--accent)"></span>
+            </div>
+          </div>
+          <div style="padding:16px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:12px">
+            <button class="btn-ghost" data-close>Close</button>
+            <button class="btn-primary" id="add-submit" disabled>Add</button>
+          </div>
+        </div>
+      </div>
+    `;
+    const ta = document.getElementById("add-textarea");
+    const count = document.getElementById("add-count");
+    const submit = document.getElementById("add-submit");
+    const result = document.getElementById("add-result");
+
+    function parseInput() {
+      return ta.value.split(/[\n,;\s]+/).map((s) => s.trim()).filter(Boolean);
+    }
+    function updateCount() {
+      const n = parseInput().length;
+      count.textContent = `${n} domain${n === 1 ? "" : "s"} detected`;
+      submit.disabled = n === 0;
+      submit.textContent = n > 0 ? `Add ${n}` : "Add";
+    }
+    ta.addEventListener("input", updateCount);
+    submit.addEventListener("click", async () => {
+      const list = parseInput();
+      if (list.length === 0) return;
+      submit.disabled = true;
+      submit.textContent = "Adding…";
+      try {
+        const r = addLeads(list);
+        result.textContent = `Added ${r.added} new (${list.length - r.added} duplicates skipped)`;
+        ta.value = "";
+        updateCount();
+      } catch (e) {
+        result.textContent = "Error: " + e.message;
+        result.style.color = "var(--bad)";
+      }
+    });
+    root.querySelectorAll("[data-close], [data-overlay]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        if (e.target === el) closeModal();
+      });
+    });
+  }
+
+  function closeModal() {
+    document.getElementById("modal-root").innerHTML = "";
+  }
+
+  // ============================================================
+  //  SETTINGS MODAL (Upstash credentials)
+  // ============================================================
+  function openSettingsModal(forced) {
+    const root = document.getElementById("modal-root");
+    const cur = creds || { url: "", token: "" };
+    root.innerHTML = `
+      <div class="modal-overlay" ${forced ? "" : 'data-overlay'}>
+        <div class="settings-modal" onclick="event.stopPropagation()">
+          <div style="font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.22em;color:var(--ink-mute);margin-bottom:4px">configuration</div>
+          <h2>Connect storage</h2>
+          <p style="font-family:var(--font-mono);font-size:12px;color:var(--ink-dim);margin:8px 0 24px 0;line-height:1.6">
+            Paste your <a href="https://console.upstash.com" target="_blank" rel="noopener" style="color:var(--accent)">Upstash Redis</a> REST credentials.
+            Anyone using these same credentials shares the same lead list.
+            Stored locally in this browser only — never inside this HTML file.
+          </p>
+          <div class="label">REST URL</div>
+          <input class="settings-input" id="creds-url" type="text" placeholder="https://your-db.upstash.io" value="${escapeHTML(cur.url)}" />
+          <div class="label">REST TOKEN</div>
+          <input class="settings-input" id="creds-token" type="password" placeholder="AX..." value="${escapeHTML(cur.token)}" />
+          <div id="creds-error" style="color:var(--bad);font-family:var(--font-mono);font-size:12px;margin-bottom:16px;min-height:18px"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <button id="creds-clear" class="btn-ghost" style="visibility:${creds ? "visible" : "hidden"}">Clear</button>
+            <div style="display:flex;gap:12px">
+              ${forced ? "" : `<button class="btn-ghost" data-close>Cancel</button>`}
+              <button id="creds-save" class="btn-primary">Save & connect</button>
+            </div>
+          </div>
+          <details style="margin-top:24px">
+            <summary>How do I get these?</summary>
+            <ol style="font-family:var(--font-mono);font-size:12px;color:var(--ink-dim);line-height:1.7;padding-left:18px;margin-top:10px">
+              <li>Go to <a href="https://console.upstash.com" target="_blank" style="color:var(--accent)">console.upstash.com</a> and sign up (free, no card).</li>
+              <li>Click <b>Create database</b> → name it anything → pick a nearby region → <b>Create</b>.</li>
+              <li>On the database page, scroll to <b>REST API</b>.</li>
+              <li>Copy the <b>UPSTASH_REDIS_REST_URL</b> value into the URL field above.</li>
+              <li>Copy the <b>UPSTASH_REDIS_REST_TOKEN</b> value into the TOKEN field.</li>
+              <li>Send the same two values to anyone you want to share the dashboard with.</li>
+            </ol>
+          </details>
+        </div>
+      </div>
+    `;
+    const errEl = document.getElementById("creds-error");
+    document.getElementById("creds-save").addEventListener("click", async () => {
+      const url = document.getElementById("creds-url").value.trim();
+      const token = document.getElementById("creds-token").value.trim();
+      if (!url || !token) {
+        errEl.textContent = "Both URL and token are required.";
+        return;
+      }
+      errEl.textContent = "Testing connection…";
+      errEl.style.color = "var(--ink-dim)";
+      const trial = { url, token };
+      const prev = creds;
+      creds = trial;
+      try {
+        await redis("PING");
+        saveCreds(trial);
+        closeModal();
+        boot();
+      } catch (e) {
+        creds = prev;
+        errEl.style.color = "var(--bad)";
+        errEl.textContent = "Connection failed: " + e.message;
+      }
+    });
+    document.getElementById("creds-clear").addEventListener("click", () => {
+      if (!confirm("Disconnect from Upstash? Your local view will be cleared but data on the server remains.")) return;
+      clearCreds();
+      snapshot = { leads: [], version: 0, updatedAt: 0 };
+      if (pollTimer) clearInterval(pollTimer);
+      closeModal();
+      openSettingsModal(true);
+    });
+    if (!forced) {
+      root.querySelectorAll("[data-close], [data-overlay]").forEach((el) => {
+        el.addEventListener("click", (e) => { if (e.target === el) closeModal(); });
+      });
+    }
+  }
+
+  // ============================================================
+  //  POLLING / BOOT
+  // ============================================================
+  async function pull() {
+    if (!creds) return;
+    try {
+      // Don't pull while we have unsaved local changes
+      if (pendingSaves > 0) return;
+      const data = await loadFromServer();
+      // Only adopt server state if it's newer or we're behind
+      if (data.version >= snapshot.version) {
+        snapshot = data;
+        render();
+      }
+      if (syncStatus === "error") setSyncStatus("idle");
+    } catch (e) {
+      console.error("poll failed", e);
+      setSyncStatus("error");
+    }
+  }
+
+  async function boot() {
+    if (!creds) {
+      openSettingsModal(true);
+      return;
+    }
+    setSyncStatus("syncing");
+    try {
+      snapshot = await loadFromServer();
+      setSyncStatus("idle");
+      render();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(pull, POLL_INTERVAL);
+    } catch (e) {
+      console.error(e);
+      setSyncStatus("error");
+      // Likely bad creds — open settings
+      openSettingsModal(true);
+    }
+  }
+
+  window.addEventListener("focus", () => { if (creds) pull(); });
+
+  // Init: prefer user-saved creds; fall back to creds embedded in this file.
+  creds = loadCreds() || EMBEDDED_CREDS;
+  boot();
+})();
+</script>
+</body>
+</html>
